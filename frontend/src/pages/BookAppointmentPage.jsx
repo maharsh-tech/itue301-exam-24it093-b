@@ -144,12 +144,17 @@ const BookAppointmentPage = () => {
                 <option value="" disabled>-- Choose a Doctor --</option>
                 {doctors.map((doc) => (
                   <option key={doc._id} value={doc._id}>
-                    Dr. {doc.name} - {doc.specialization} (₹{doc.consultationFee})
-                    {doc.isAvailable === false ? ' [Currently Unavailable]' : ''}
+                    Dr. {doc.name} — {doc.specialization} (₹{doc.consultationFee})
                   </option>
                 ))}
               </select>
             </div>
+
+            {selectedDoctor && selectedDoctor.isAvailable === false && (
+              <div className="alert alert-error" style={{ marginBottom: 0 }}>
+                Dr. {selectedDoctor.name} is currently off-duty. Please select another practitioner or choose an alternate time.
+              </div>
+            )}
 
             <div className="form-row">
               <div className="form-group">
@@ -206,10 +211,14 @@ const BookAppointmentPage = () => {
 
             <button
               type="submit"
-              disabled={submitting || !doctorId}
+              disabled={submitting || !doctorId || (selectedDoctor && selectedDoctor.isAvailable === false)}
               className="btn-primary w-full"
             >
-              {submitting ? 'Confirming Booking...' : 'Confirm Appointment'}
+              {selectedDoctor && selectedDoctor.isAvailable === false
+                ? 'Doctor Currently Off-Duty'
+                : submitting
+                ? 'Confirming Booking...'
+                : 'Confirm Appointment'}
             </button>
           </form>
         )}
