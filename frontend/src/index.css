@@ -615,6 +615,48 @@ body {
   color: var(--text-muted);
 }
 
+/* Stats Grid for Admin Dashboard */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-blue {
+  color: #0284c7;
+}
+
+.text-orange {
+  color: #ea580c;
+}
+
+.text-green {
+  color: #16a34a;
+}
+
 /* Doctor Panel Styles */
 .panel-section {
   background: var(--card-bg);
