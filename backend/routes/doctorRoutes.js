@@ -5,6 +5,6 @@ const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 
 router.get('/', getDoctors);
-router.patch('/:id', authGuard, authorize('doctor'), updateDoctorAvailability);
+router.patch('/:id', authGuard, authorize('doctor', 'admin'), updateDoctorAvailability);
 
 module.exports = router;

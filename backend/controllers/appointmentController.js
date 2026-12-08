@@ -166,6 +166,20 @@ const updateAppointmentStatus = async (req, res, next) => {
       });
     }
 
+    // Verify assigned doctor authorization (admins can advance any)
+    if (req.user.role === 'doctor') {
+      const user = await User.findById(req.user.id);
+      const myDoctor = user
+        ? await Doctor.findOne({ $or: [{ userId: req.user.id }, { name: user.name }] })
+        : null;
+      if (myDoctor && appointment.doctorId._id.toString() !== myDoctor._id.toString()) {
+        return res.status(403).json({
+          success: false,
+          message: 'Forbidden: You can only update appointments assigned to you'
+        });
+      }
+    }
+
     // Forward progression rule: booked -> checked-in -> in-consultation -> completed
     const allowedTransitions = {
       'booked': 'checked-in',

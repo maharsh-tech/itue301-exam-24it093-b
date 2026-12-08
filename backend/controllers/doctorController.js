@@ -1,5 +1,6 @@
 const NodeCache = require('node-cache');
 const Doctor = require('../models/Doctor');
+const User = require('../models/User');
 
 // In-memory cache with 60-second TTL
 const doctorCache = new NodeCache({ stdTTL: 60 });
@@ -46,6 +47,20 @@ const updateDoctorAvailability = async (req, res, next) => {
         success: false,
         message: 'Doctor not found'
       });
+    }
+
+    // Verify doctor identity: doctors can only toggle their own availability
+    if (req.user && req.user.role === 'doctor') {
+      const user = await User.findById(req.user.id);
+      const myDoctor = user
+        ? await Doctor.findOne({ $or: [{ userId: req.user.id }, { name: user.name }] })
+        : null;
+      if (myDoctor && myDoctor._id.toString() !== doctor._id.toString()) {
+        return res.status(403).json({
+          success: false,
+          message: 'Forbidden: Doctors can only update their own availability'
+        });
+      }
     }
 
     // Toggle or set availability
