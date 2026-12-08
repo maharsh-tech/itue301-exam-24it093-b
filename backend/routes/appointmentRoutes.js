@@ -5,21 +5,25 @@ const {
   getMyAppointments,
   cancelAppointment,
   updateAppointmentStatus,
-  getAllAppointments
+  getAllAppointments,
+  checkSlotAvailability
 } = require('../controllers/appointmentController');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
 
-// Patient & Doctor appointment routes
-router.post('/', authGuard, authorize('patient', 'doctor'), validateAppointment, bookAppointment);
-router.get('/my', authGuard, authorize('patient', 'doctor'), getMyAppointments);
+// Public slot availability check
+router.get('/check-slot', checkSlotAvailability);
+
+// Appointment routes (patient, doctor, admin)
+router.post('/', authGuard, authorize('patient', 'doctor', 'admin'), validateAppointment, bookAppointment);
+router.get('/my', authGuard, authorize('patient', 'doctor', 'admin'), getMyAppointments);
 
 // Owner cancellation route
 router.patch('/:id/cancel', authGuard, cancelAppointment);
 
-// Doctor routes
-router.patch('/:id/status', authGuard, authorize('doctor'), updateAppointmentStatus);
+// Doctor & Admin routes
+router.patch('/:id/status', authGuard, authorize('doctor', 'admin'), updateAppointmentStatus);
 router.get('/all', authGuard, authorize('doctor', 'admin'), getAllAppointments);
 
 module.exports = router;

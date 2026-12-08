@@ -28,6 +28,7 @@ const BookAppointmentPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [successApptNo, setSuccessApptNo] = useState('');
+  const [slotStatus, setSlotStatus] = useState({ checking: false, available: null, message: '' });
 
   // Fetch doctors list on mount
   useEffect(() => {
@@ -51,6 +52,39 @@ const BookAppointmentPage = () => {
 
     fetchDoctors();
   }, []);
+
+  // Real-time slot availability check when doctor, date, and slot are chosen
+  useEffect(() => {
+    if (!doctorId || !date || !timeSlot) {
+      setSlotStatus({ checking: false, available: null, message: '' });
+      return;
+    }
+
+    let active = true;
+    const verifySlot = async () => {
+      setSlotStatus({ checking: true, available: null, message: '' });
+      try {
+        const res = await fetch(
+          `${API_BASE}/appointments/check-slot?doctorId=${doctorId}&date=${date}&timeSlot=${timeSlot}`
+        );
+        const data = await res.json();
+        if (active) {
+          setSlotStatus({
+            checking: false,
+            available: data.available,
+            message: data.message
+          });
+        }
+      } catch {
+        if (active) setSlotStatus({ checking: false, available: null, message: '' });
+      }
+    };
+
+    verifySlot();
+    return () => {
+      active = false;
+    };
+  }, [doctorId, date, timeSlot]);
 
   // CRITICAL REQUIREMENT: Derived during render, NOT in separate state
   const selectedDoctor = doctors.find((doc) => doc._id === doctorId);
@@ -144,7 +178,7 @@ const BookAppointmentPage = () => {
                 <option value="" disabled>-- Choose a Doctor --</option>
                 {doctors.map((doc) => (
                   <option key={doc._id} value={doc._id}>
-                    Dr. {doc.name} — {doc.specialization} (₹{doc.consultationFee})
+                    {doc.name?.startsWith('Dr') ? doc.name : `Dr. ${doc.name}`} — {doc.specialization} (₹{doc.consultationFee})
                   </option>
                 ))}
               </select>
@@ -152,7 +186,7 @@ const BookAppointmentPage = () => {
 
             {selectedDoctor && selectedDoctor.isAvailable === false && (
               <div className="alert alert-error" style={{ marginBottom: 0 }}>
-                Dr. {selectedDoctor.name} is currently off-duty. Please select another practitioner or choose an alternate time.
+                {selectedDoctor.name?.startsWith('Dr') ? selectedDoctor.name : `Dr. ${selectedDoctor.name}`} is currently off-duty. Please select another practitioner or choose an alternate time.
               </div>
             )}
 
@@ -186,6 +220,22 @@ const BookAppointmentPage = () => {
                 </select>
               </div>
             </div>
+
+            {slotStatus.checking && (
+              <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                Checking slot availability...
+              </div>
+            )}
+            {slotStatus.available === false && (
+              <div className="alert alert-error" style={{ margin: '4px 0 0 0' }}>
+                ⚠️ Slot is already booked for this doctor on this date. Please choose another time slot.
+              </div>
+            )}
+            {slotStatus.available === true && (
+              <div style={{ fontSize: '0.82rem', color: '#16a34a', fontWeight: 600 }}>
+                ✓ Selected slot is available for booking.
+              </div>
+            )}
 
             <div className="form-group">
               <label htmlFor="visitType">Visit Type</label>

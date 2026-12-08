@@ -82,13 +82,17 @@ const bookAppointment = async (req, res, next) => {
   }
 };
 
-// GET /api/v1/appointments/my (Patient or Doctor)
+// GET /api/v1/appointments/my (Patient, Doctor, or Admin)
 const getMyAppointments = async (req, res, next) => {
   try {
     let filter = { patientId: req.user.id };
-    if (req.user.role === 'doctor') {
+    if (req.user.role === 'admin') {
+      filter = {}; // Admin sees all appointments across clinic
+    } else if (req.user.role === 'doctor') {
       const user = await User.findById(req.user.id);
-      const doctor = user ? await Doctor.findOne({ name: user.name }) : null;
+      const doctor = user
+        ? await Doctor.findOne({ $or: [{ userId: req.user.id }, { name: user.name }] })
+        : null;
       filter = doctor
         ? { $or: [{ patientId: req.user.id }, { doctorId: doctor._id }] }
         : { patientId: req.user.id };
@@ -108,7 +112,7 @@ const getMyAppointments = async (req, res, next) => {
   }
 };
 
-// PATCH /api/v1/appointments/:id/cancel (Owner or assigned Doctor)
+// PATCH /api/v1/appointments/:id/cancel (Owner, assigned Doctor, or Admin)
 const cancelAppointment = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -121,13 +125,14 @@ const cancelAppointment = async (req, res, next) => {
       });
     }
 
-    // Verify ownership or doctor authorization
+    // Verify ownership or authorization
     const isOwner = appointment.patientId.toString() === req.user.id;
     const isDoctor = req.user.role === 'doctor';
-    if (!isOwner && !isDoctor) {
+    const isAdmin = req.user.role === 'admin';
+    if (!isOwner && !isDoctor && !isAdmin) {
       return res.status(403).json({
         success: false,
-        message: 'Forbidden: You can only cancel your own appointments'
+        message: 'Forbidden: You do not have permission to cancel this appointment'
       });
     }
 
@@ -246,10 +251,42 @@ const getAllAppointments = async (req, res, next) => {
   }
 };
 
+// GET /api/v1/appointments/check-slot (Verify slot availability for selected date & time)
+const checkSlotAvailability = async (req, res, next) => {
+  try {
+    const { doctorId, date, timeSlot } = req.query;
+    if (!doctorId || !date || !timeSlot) {
+      return res.status(400).json({
+        success: false,
+        message: 'doctorId, date, and timeSlot query parameters are required'
+      });
+    }
+
+    const bookingDate = new Date(date);
+    bookingDate.setUTCHours(0, 0, 0, 0);
+
+    const clash = await Appointment.findOne({
+      doctorId,
+      date: bookingDate,
+      timeSlot,
+      status: { $ne: 'cancelled' }
+    });
+
+    res.status(200).json({
+      success: true,
+      available: !clash,
+      message: clash ? 'Slot is already booked for this doctor' : 'Slot is available'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   bookAppointment,
   getMyAppointments,
   cancelAppointment,
   updateAppointmentStatus,
-  getAllAppointments
+  getAllAppointments,
+  checkSlotAvailability
 };
