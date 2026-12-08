@@ -11,7 +11,13 @@ const NavBar = () => {
     navigate('/');
   };
 
-  const homeRoute = !token ? '/' : role === 'doctor' || role === 'admin' ? '/doctor' : '/my-appointments';
+  const homeRoute = !token
+    ? '/'
+    : role === 'admin'
+    ? '/admin'
+    : role === 'doctor'
+    ? '/doctor'
+    : '/my-appointments';
 
   return (
     <nav className="navbar">
@@ -28,17 +34,10 @@ const NavBar = () => {
               </>
             )}
             {role === 'doctor' && (
-              <>
-                <Link to="/doctor" className="nav-link nav-link-doctor">Doctor Panel</Link>
-                <Link to="/my-appointments" className="nav-link">My Appointments</Link>
-              </>
+              <Link to="/doctor" className="nav-link nav-link-doctor">Doctor Panel</Link>
             )}
             {role === 'admin' && (
-              <>
-                <Link to="/doctor" className="nav-link nav-link-doctor">Admin Dashboard</Link>
-                <Link to="/book" className="nav-link">Book Appointment</Link>
-                <Link to="/my-appointments" className="nav-link">My Appointments</Link>
-              </>
+              <Link to="/admin" className="nav-link nav-link-doctor">Admin Panel</Link>
             )}
             <div className="nav-user">
               <span className="user-info">{user?.name || user?.email || 'User'} ({role})</span>

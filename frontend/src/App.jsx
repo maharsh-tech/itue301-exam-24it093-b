@@ -6,6 +6,8 @@ import LoginPage from './pages/LoginPage';
 import BookAppointmentPage from './pages/BookAppointmentPage';
 import MyAppointmentsPage from './pages/MyAppointmentsPage';
 
+import AdminPanel from './pages/AdminPanel';
+
 // Task 2: Lazy loading with dynamic import for chunk isolation
 const DoctorPanel = lazy(() => import('./pages/DoctorPanel'));
 
@@ -45,6 +47,14 @@ function App() {
               >
                 <DoctorPanel />
               </Suspense>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminPanel />
+              </ProtectedRoute>
             }
           />
         </Routes>
