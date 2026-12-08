@@ -75,7 +75,7 @@ const LoginPage = () => {
 
         const userObj = data.user || { email: formData.email, role: data.role || 'patient' };
         login(userObj, data.token);
-        if (userObj.role === 'doctor') {
+        if (userObj.role === 'doctor' || userObj.role === 'admin') {
           navigate('/doctor');
         } else {
           navigate('/book');

@@ -27,8 +27,18 @@ const NavBar = () => {
                 <Link to="/my-appointments" className="nav-link">My Appointments</Link>
               </>
             )}
-            {(role === 'doctor' || role === 'admin') && (
-              <Link to="/doctor" className="nav-link nav-link-doctor">Doctor Panel</Link>
+            {role === 'doctor' && (
+              <>
+                <Link to="/doctor" className="nav-link nav-link-doctor">Doctor Panel</Link>
+                <Link to="/my-appointments" className="nav-link">My Appointments</Link>
+              </>
+            )}
+            {role === 'admin' && (
+              <>
+                <Link to="/doctor" className="nav-link nav-link-doctor">Admin Dashboard</Link>
+                <Link to="/book" className="nav-link">Book Appointment</Link>
+                <Link to="/my-appointments" className="nav-link">My Appointments</Link>
+              </>
             )}
             <div className="nav-user">
               <span className="user-info">{user?.name || user?.email || 'User'} ({role})</span>

@@ -182,7 +182,7 @@ const DoctorPanel = () => {
           {(isAdmin ? doctors : myDoctor ? [myDoctor] : doctors.slice(0, 1)).map((doc) => (
             <div key={doc._id} className="doctor-card-item">
               <div className="doctor-info-col">
-                <strong>Dr. {doc.name}</strong>
+                <strong>{doc.name?.startsWith('Dr') ? doc.name : `Dr. ${doc.name}`}</strong>
                 <span className="spec-tag">{doc.specialization}</span>
                 <span className="fee-tag">Fee: ₹{doc.consultationFee}</span>
               </div>
@@ -246,7 +246,7 @@ const DoctorPanel = () => {
                           {appt.patientId?.phone || appt.patientId?.email}
                         </span>
                       </td>
-                      {isAdmin && <td>Dr. {appt.doctorId?.name || 'Assigned'}</td>}
+                      {isAdmin && <td>{appt.doctorId?.name ? (appt.doctorId.name.startsWith('Dr') ? appt.doctorId.name : `Dr. ${appt.doctorId.name}`) : 'Assigned'}</td>}
                       <td>
                         {new Date(appt.date).toLocaleDateString('en-GB')} {appt.timeSlot}
                       </td>
