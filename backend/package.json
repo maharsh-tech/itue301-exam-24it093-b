@@ -25,5 +25,8 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
     "node-cache": "^5.1.2"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.0.0"
   }
 }
