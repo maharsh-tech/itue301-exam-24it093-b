@@ -18,6 +18,10 @@ const doctorSchema = new mongoose.Schema(
       min: [100, 'Consultation fee cannot be less than 100'],
       max: [5000, 'Consultation fee cannot exceed 5000']
     },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
     isAvailable: {
       type: Boolean,
       default: true

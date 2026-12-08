@@ -201,10 +201,23 @@ const updateAppointmentStatus = async (req, res, next) => {
   }
 };
 
-// GET /api/v1/appointments/all (Doctor/Admin listing for doctor panel)
+// GET /api/v1/appointments/all (Doctor gets only their own appointments; Admin gets all)
 const getAllAppointments = async (req, res, next) => {
   try {
-    const appointments = await Appointment.find()
+    let query = {};
+    if (req.user.role === 'doctor') {
+      const user = await User.findById(req.user.id);
+      const doctor = user
+        ? await Doctor.findOne({ $or: [{ userId: req.user.id }, { name: user.name }] })
+        : null;
+      if (doctor) {
+        query = { doctorId: doctor._id };
+      } else {
+        return res.status(200).json({ success: true, count: 0, data: [] });
+      }
+    }
+
+    const appointments = await Appointment.find(query)
       .sort({ date: -1, createdAt: -1 })
       .populate('doctorId', 'name specialization consultationFee')
       .populate('patientId', 'name email phone');

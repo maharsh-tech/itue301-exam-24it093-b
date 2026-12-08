@@ -54,6 +54,7 @@ const seedData = async () => {
         name: 'Dr. Sarah Patel',
         specialization: 'Cardiologist',
         consultationFee: 500,
+        userId: users[0]._id, // Link doctor entity to login user
         isAvailable: true
       },
       {
