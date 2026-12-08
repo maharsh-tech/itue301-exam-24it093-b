@@ -13,8 +13,8 @@ const NEXT_STATUS = {
 const DoctorPanel = () => {
   const { token, role } = useAuth();
 
-  // If role is not doctor, redirect to /my-appointments (Mandatory requirement)
-  if (role !== 'doctor') {
+  // If role is neither doctor nor admin, redirect to /my-appointments
+  if (role !== 'doctor' && role !== 'admin') {
     return <Navigate to="/my-appointments" replace />;
   }
 

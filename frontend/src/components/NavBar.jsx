@@ -11,17 +11,23 @@ const NavBar = () => {
     navigate('/');
   };
 
+  const homeRoute = !token ? '/' : role === 'doctor' || role === 'admin' ? '/doctor' : '/my-appointments';
+
   return (
     <nav className="navbar">
       <div className="nav-brand">
-        <Link to={token ? '/book' : '/'}>MediSlot</Link>
+        <Link to={homeRoute}>MediSlot</Link>
       </div>
       <div className="nav-links">
         {token ? (
           <>
-            <Link to="/book" className="nav-link">Book Appointment</Link>
-            <Link to="/my-appointments" className="nav-link">My Appointments</Link>
-            {role === 'doctor' && (
+            {role === 'patient' && (
+              <>
+                <Link to="/book" className="nav-link">Book Appointment</Link>
+                <Link to="/my-appointments" className="nav-link">My Appointments</Link>
+              </>
+            )}
+            {(role === 'doctor' || role === 'admin') && (
               <Link to="/doctor" className="nav-link nav-link-doctor">Doctor Panel</Link>
             )}
             <div className="nav-user">

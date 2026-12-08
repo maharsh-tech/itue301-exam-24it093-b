@@ -17,10 +17,11 @@ const seedData = async () => {
     await Appointment.deleteMany({});
     console.log('[Seed] Cleared existing users, doctors, and appointments');
 
-    // Create Doctor Accounts (role: 'doctor') and Patient Account
+    // Create Demo Accounts for all 3 roles: doctor, patient, admin
     const salt = await bcrypt.genSalt(10);
     const doctorPassword = await bcrypt.hash('doctor123', salt);
     const patientPassword = await bcrypt.hash('patient123', salt);
+    const adminPassword = await bcrypt.hash('admin123', salt);
 
     const users = await User.create([
       {
@@ -36,9 +37,16 @@ const seedData = async () => {
         password: patientPassword,
         phone: '9123456780',
         role: 'patient'
+      },
+      {
+        name: 'MediSlot Admin',
+        email: 'admin@medislot.com',
+        password: adminPassword,
+        phone: '9998887770',
+        role: 'admin'
       }
     ]);
-    console.log(`[Seed] Created ${users.length} users (1 doctor, 1 patient)`);
+    console.log(`[Seed] Created ${users.length} users (doctor, patient, admin)`);
 
     // Seed at least 3 doctors (one with isAvailable: false)
     const doctors = await Doctor.create([
@@ -72,6 +80,7 @@ const seedData = async () => {
     console.log('\n================ SEED SUMMARY ================');
     console.log('Patient Login : email: patient@medislot.com | pass: patient123 (role: patient)');
     console.log('Doctor Login  : email: doctor@medislot.com  | pass: doctor123  (role: doctor)');
+    console.log('Admin Login   : email: admin@medislot.com   | pass: admin123   (role: admin)');
     console.log('Doctors Available:');
     doctors.forEach(d => {
       console.log(` - ${d.name} (${d.specialization}) - Fee: ₹${d.consultationFee} | Available: ${d.isAvailable} [ID: ${d._id}]`);
