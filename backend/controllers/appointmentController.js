@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const { Appointment } = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const User = require('../models/User');
 const appointmentEvents = require('../events/appointmentEvents');
 
 // POST /api/v1/appointments (Patient only)
@@ -81,10 +82,19 @@ const bookAppointment = async (req, res, next) => {
   }
 };
 
-// GET /api/v1/appointments/my (Patient only)
+// GET /api/v1/appointments/my (Patient or Doctor)
 const getMyAppointments = async (req, res, next) => {
   try {
-    const appointments = await Appointment.find({ patientId: req.user.id })
+    let filter = { patientId: req.user.id };
+    if (req.user.role === 'doctor') {
+      const user = await User.findById(req.user.id);
+      const doctor = user ? await Doctor.findOne({ name: user.name }) : null;
+      filter = doctor
+        ? { $or: [{ patientId: req.user.id }, { doctorId: doctor._id }] }
+        : { patientId: req.user.id };
+    }
+
+    const appointments = await Appointment.find(filter)
       .sort({ date: -1, createdAt: -1 })
       .populate('doctorId', 'name specialization consultationFee');
 
@@ -98,7 +108,7 @@ const getMyAppointments = async (req, res, next) => {
   }
 };
 
-// PATCH /api/v1/appointments/:id/cancel (Owner only)
+// PATCH /api/v1/appointments/:id/cancel (Owner or assigned Doctor)
 const cancelAppointment = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -111,8 +121,10 @@ const cancelAppointment = async (req, res, next) => {
       });
     }
 
-    // Verify ownership
-    if (appointment.patientId.toString() !== req.user.id) {
+    // Verify ownership or doctor authorization
+    const isOwner = appointment.patientId.toString() === req.user.id;
+    const isDoctor = req.user.role === 'doctor';
+    if (!isOwner && !isDoctor) {
       return res.status(403).json({
         success: false,
         message: 'Forbidden: You can only cancel your own appointments'

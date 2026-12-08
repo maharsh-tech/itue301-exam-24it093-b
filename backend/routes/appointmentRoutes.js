@@ -11,9 +11,9 @@ const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
 
-// Patient routes
-router.post('/', authGuard, authorize('patient'), validateAppointment, bookAppointment);
-router.get('/my', authGuard, authorize('patient'), getMyAppointments);
+// Patient & Doctor appointment routes
+router.post('/', authGuard, authorize('patient', 'doctor'), validateAppointment, bookAppointment);
+router.get('/my', authGuard, authorize('patient', 'doctor'), getMyAppointments);
 
 // Owner cancellation route
 router.patch('/:id/cancel', authGuard, cancelAppointment);
